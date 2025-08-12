@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estadísticas - Sistema de Apuestas</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+    <!-- Chart.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+
+    <style>
+        .metric-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .metric-label {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        .stats-card {
+            border: none;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid py-4">
+        <div class="row">
+            <div class="col-12">
+                <h1 class="mb-4">
+                    <i class="fas fa-chart-bar me-2"></i>
+                    Estadísticas y Análisis
+                </h1>
+            </div>
+        </div>
+
+        <!-- Filtros -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card stats-card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-filter me-2"></i>
+                            Filtros
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <label for="periodo" class="form-label">Período:</label>
+                                <select class="form-select" id="periodo" onchange="cambiarPeriodo()">
+                                    <option value="semana">Última semana</option>
+                                    <option value="mes">Este mes</option>
+                                    <option value="3meses" selected>Últimos 3 meses</option>
+                                    <option value="6meses">Últimos 6 meses</option>
+                                    <option value="año">Este año</option>
+                                    <option value="todo">Todo el tiempo</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="fechaDesde" class="form-label">Desde:</label>
+                                <input type="date" class="form-control" id="fechaDesde">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="fechaHasta" class="form-label">Hasta:</label>
+                                <input type="date" class="form-control" id="fechaHasta">
+                            </div>
+                            <div class="col-md-3 d-flex align-items-end">
+                                <button class="btn btn-primary me-2" onclick="aplicarFiltros()">
+                                    <i class="fas fa-search me-1"></i>Aplicar
+                                </button>
+                                <button class="btn btn-outline-primary" onclick="actualizarDatos()">
+                                    <i class="fas fa-sync-alt me-1"></i>Actualizar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Métricas principales -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="metric-card">
+                    <div class="metric-label">ROI Total</div>
+                    <div class="metric-value" id="roi-total">+0.0%</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="metric-card">
+                    <div class="metric-label">% Acierto</div>
+                    <div class="metric-value" id="porcentaje-acierto">0.0%</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="metric-card">
+                    <div class="metric-label">Ganancia Promedio</div>
+                    <div class="metric-value" id="ganancia-promedio">$0.00</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="metric-card">
+                    <div class="metric-label">Racha Actual</div>
+                    <div class="metric-value" id="racha-actual">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gráficos principales -->
+        <div class="row mb-4">
+            <!-- Evolución temporal -->
+            <div class="col-lg-8">
+                <div class="card stats-card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-chart-line me-2"></i>
+                            Evolución Temporal
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="evolucionChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Distribución de resultados -->
+            <div class="col-lg-4">
+                <div class="card stats-card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-chart-pie me-2"></i>
+                            Resultados
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="resultadosChart"></canvas>
+                        </div>
+                        <div class="row text-center mt-3">
+                            <div class="col-4">
+                                <div class="text-success fw-bold" id="ganadas-count">0</div>
+                                <small class="text-muted">Ganadas</small>
+                            </div>
+                            <div class="col-4">
+                                <div class="text-danger fw-bold" id="perdidas-count">0</div>
+                                <small class="text-muted">Perdidas</small>
+                            </div>
+                            <div class="col-4">
+                                <div class="text-warning fw-bold" id="pendientes-count">0</div>
+                                <small class="text-muted">Pendientes</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Análisis por deporte y casa -->
+        <div class="row mb-4">
+            <div class="col-lg-6">
+                <div class="card stats-card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-futbol me-2"></i>
+                            Deportes
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="deportesChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card stats-card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-home me-2"></i>
+                            Casas de Apuestas
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="casasChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Análisis de cuotas y estadísticas detalladas -->
+        <div class="row mb-4">
+            <div class="col-lg-6">
+                <div class="card stats-card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-percentage me-2"></i>
+                            Análisis de Cuotas
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="cuotasChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card stats-card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-trophy me-2"></i>
+                            Rachas y Records
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-6 text-center mb-3">
+                                <div class="h4 text-success" id="mejor-racha-ganadora">0</div>
+                                <small class="text-muted">Mejor Racha Ganadora</small>
+                            </div>
+                            <div class="col-6 text-center mb-3">
+                                <div class="h4 text-danger" id="peor-racha-perdedora">0</div>
+                                <small class="text-muted">Peor Racha Perdedora</small>
+                            </div>
+                            <div class="col-6 text-center mb-3">
+                                <div class="h5" id="mejor-mes-ganancia">-</div>
+                                <small class="text-muted">Mejor Mes (Ganancia)</small>
+                            </div>
+                            <div class="col-6 text-center mb-3">
+                                <div class="h5" id="mejor-mes-roi">-</div>
+                                <small class="text-muted">Mejor Mes (ROI)</small>
+                            </div>
+                            <div class="col-12 text-center">
+                                <div class="h5" id="tendencia">➡️ Estable</div>
+                                <small class="text-muted">Tendencia Actual</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla de estadísticas detallada -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card stats-card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-table me-2"></i>
+                            Estadísticas Detalladas
+                        </h5>
+                        <div>
+                            <button class="btn btn-sm btn-outline-primary me-2" onclick="toggleTabla()">
+                                <i class="fas fa-eye-slash me-1"></i>Ocultar
+                            </button>
+                            <button class="btn btn-sm btn-primary" onclick="exportarReporte()">
+                                <i class="fas fa-download me-1"></i>Exportar
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body" id="tabla-estadisticas">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Período</th>
+                                        <th>Apuestas</th>
+                                        <th>Ganancia</th>
+                                        <th>ROI</th>
+                                        <th>% Acierto</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabla-body">
+                                    <!-- Se llenará dinámicamente -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para exportar -->
+    <div class="modal fade" id="modalExportar" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Exportar Reporte</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Formato:</label>
+                        <div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="formato" id="pdf" value="pdf" checked>
+                                <label class="form-check-label" for="pdf">PDF</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="formato" id="excel" value="excel">
+                                <label class="form-check-label" for="excel">Excel</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="formato" id="csv" value="csv">
+                                <label class="form-check-label" for="csv">CSV</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Incluir:</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="incluirGraficos" checked>
+                            <label class="form-check-label" for="incluirGraficos">Gráficos</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="incluirApuestas" checked>
+                            <label class="form-check-label" for="incluirApuestas">Detalle de apuestas</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="incluirAnalisis" checked>
+                            <label class="form-check-label" for="incluirAnalisis">Análisis y recomendaciones</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" onclick="generarReporte()">Generar Reporte</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Scripts personalizados -->
+    <script>
+        // Reemplaza el JavaScript en tu template estadisticas.html
+
+let datosEstadisticas = {
+    evolucion: [],
+    resultados: { ganadas: 0, perdidas: 0, pendientes: 0 },
+    deportes: {},
+    casas: {},
+    cuotas: [],
+    rachas: { mejor_ganadora: 0, peor_perdedora: 0, actual: 0 }
+};
+
+// Variables globales para los gráficos
+let chartEvolucion, chartResultados, chartDeportes, chartCasas, chartCuotas;
+
+document.addEventListener('DOMContentLoaded', function() {
+    cargarDatosIniciales();
+    establecerFechasPorDefecto();
+});
+
+function establecerFechasPorDefecto() {
+    const hoy = new Date();
+    const hace3Meses = new Date(hoy.getFullYear(), hoy.getMonth() - 3, hoy.getDate());
+
+    document.getElementById('fechaHasta').valueAsDate = hoy;
+    document.getElementById('fechaDesde').valueAsDate = hace3Meses;
+}
+
+function cargarDatosIniciales() {
+    console.log('🔄 Cargando datos desde la API...');
+
+    // Mostrar indicador de carga
+    mostrarIndicadorCarga(true);
+
+    fetch('/api/stats')
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            console.log('✅ Datos recibidos:', data);
+
+            if (data.success) {
+                procesarDatosAPI(data);
+                actualizarEstadisticas(datosEstadisticas);
+                inicializarGraficos();
+                llenarTablaDetallada();
+            } else {
+                throw new Error(data.error || 'Error desconocido en la API');
+            }
+        })
+        .catch(error => {
+            console.error('❌ Error cargando estadísticas:', error);
+            mostrarError('Error al cargar estadísticas: ' + error.message);
+            // Usar datos de ejemplo como fallback
+            usarDatosEjemplo();
+        })
+        .finally(() => {
+            mostrarIndicadorCarga(false);
+        });
+}
+
+function procesarDatosAPI(data) {
+    console.log('🔧 Procesando datos de la API...');
+
+    // Asignar datos directamente desde la API
+    datosEstadisticas = {
+        evolucion: data.evolucion || [],
+        resultados: data.resultados || { ganadas: 0, perdidas: 0, pendientes: 0 },
+        deportes: data.deportes || {},
+        casas: data.casas || {},
+        cuotas: data.cuotas || [],
+        rachas: data.rachas || { mejor_ganadora: 0, peor_perdedora: 0, actual: 0 },
+        totales: data.totales || { apuestas: 0, monto_apostado: 0, ganancia_total: 0 }
+    };
+
+    console.log('✅ Datos procesados:', datosEstadisticas);
+}
+
+function usarDatosEjemplo() {
+    console.log('⚠️ Usando datos de ejemplo...');
+
+    // Datos de ejemplo como fallback
+    datosEstadisticas = {
+        evolucion: [
+            { mes: '2024-05', apuestas: 15, ganancia: 125.50, roi: 12.5, acierto: 60 },
+            { mes: '2024-06', apuestas: 20, ganancia: -85.20, roi: -8.5, acierto: 35 },
+            { mes: '2024-07', apuestas: 18, ganancia: 195.30, roi: 19.5, acierto: 72 },
+            { mes: '2024-08', apuestas: 12, ganancia: 78.90, roi: 7.9, acierto: 58 }
+        ],
+        resultados: { ganadas: 38, perdidas: 22, pendientes: 5 },
+        deportes: { 'Fútbol': 45, 'Básquet': 12, 'Tenis': 8 },
+        casas: { 'DoradoBet': 25, 'Bet365': 20, '1xBet': 15, 'Otros': 5 },
+        cuotas: [
+            { rango: '1.0-1.5', cantidad: 8, ganadas: 5, roi: 12.5 },
+            { rango: '1.5-2.0', cantidad: 25, ganadas: 18, roi: 15.2 },
+            { rango: '2.0-3.0', cantidad: 20, ganadas: 12, roi: 8.7 },
+            { rango: '3.0+', cantidad: 12, ganadas: 3, roi: -5.3 }
+        ],
+        rachas: { mejor_ganadora: 7, peor_perdedora: 4, actual: 3 },
+        totales: { apuestas: 65, monto_apostado: 1500, ganancia_total: 314.50 }
+    };
+
+    actualizarEstadisticas(datosEstadisticas);
+    inicializarGraficos();
+    llenarTablaDetallada();
+}
+
+function actualizarEstadisticas(data) {
+    console.log('📊 Actualizando estadísticas en pantalla...');
+
+    // Calcular métricas principales
+    const totalApuestas = data.resultados.ganadas + data.resultados.perdidas + data.resultados.pendientes;
+    const totalResueltas = data.resultados.ganadas + data.resultados.perdidas;
+    const porcentajeAcierto = totalResueltas > 0 ? (data.resultados.ganadas / totalResueltas) * 100 : 0;
+
+    // ROI promedio de los datos de evolución
+    const roiPromedio = data.evolucion.length > 0 ?
+        data.evolucion.reduce((acc, mes) => acc + (mes.roi || 0), 0) / data.evolucion.length : 0;
+
+    // Ganancia promedio por mes
+    const gananciaPromedio = data.evolucion.length > 0 ?
+        data.evolucion.reduce((acc, mes) => acc + (mes.ganancia || 0), 0) / data.evolucion.length : 0;
+
+    // Actualizar métricas principales
+    document.getElementById('roi-total').textContent = (roiPromedio >= 0 ? '+' : '') + roiPromedio.toFixed(1) + '%';
+    document.getElementById('porcentaje-acierto').textContent = porcentajeAcierto.toFixed(1) + '%';
+    document.getElementById('ganancia-promedio').textContent = '$' + gananciaPromedio.toFixed(2);
+    document.getElementById('racha-actual').textContent = data.rachas.actual || 0;
+
+    // Actualizar contadores
+    document.getElementById('ganadas-count').textContent = data.resultados.ganadas;
+    document.getElementById('perdidas-count').textContent = data.resultados.perdidas;
+    document.getElementById('pendientes-count').textContent = data.resultados.pendientes;
+
+    // Actualizar rachas
+    document.getElementById('mejor-racha-ganadora').textContent = data.rachas.mejor_ganadora || 0;
+    document.getElementById('peor-racha-perdedora').textContent = data.rachas.peor_perdedora || 0;
+
+    // Encontrar mejor mes si hay datos
+    if (data.evolucion && data.evolucion.length > 0) {
+        const mejorMesGanancia = data.evolucion.reduce((max, mes) =>
+            (mes.ganancia || 0) > (max.ganancia || 0) ? mes : max
+        );
+        const mejorMesROI = data.evolucion.reduce((max, mes) =>
+            (mes.roi || 0) > (max.roi || 0) ? mes : max
+        );
+
+        document.getElementById('mejor-mes-ganancia').textContent = mejorMesGanancia.mes || '-';
+        document.getElementById('mejor-mes-roi').textContent = mejorMesROI.mes || '-';
+
+        // Calcular tendencia (comparar últimos 2 meses)
+        const tendencia = data.evolucion.length >= 2 ?
+            (data.evolucion[data.evolucion.length - 1].roi || 0) > (data.evolucion[data.evolucion.length - 2].roi || 0) ?
+            '📈 Mejorando' : '📉 Bajando' : '➡️ Estable';
+        document.getElementById('tendencia').textContent = tendencia;
+    } else {
+        // Sin datos suficientes
+        document.getElementById('mejor-mes-ganancia').textContent = '-';
+        document.getElementById('mejor-mes-roi').textContent = '-';
+        document.getElementById('tendencia').textContent = '➡️ Sin datos';
+    }
+
+    console.log('✅ Estadísticas actualizadas');
+}
+
+function llenarTablaDetallada() {
+    const tbody = document.getElementById('tabla-body');
+    if (!tbody || !datosEstadisticas.evolucion) return;
+
+    tbody.innerHTML = '';
+
+    datosEstadisticas.evolucion.forEach(mes => {
+        const row = tbody.insertRow();
+        row.innerHTML = `
+            <td>${mes.mes || '-'}</td>
+            <td>${mes.apuestas || 0}</td>
+            <td class="${(mes.ganancia || 0) >= 0 ? 'text-success' : 'text-danger'}">
+                $${(mes.ganancia || 0).toFixed(2)}
+            </td>
+            <td class="${(mes.roi || 0) >= 0 ? 'text-success' : 'text-danger'}">
+                ${(mes.roi || 0).toFixed(1)}%
+            </td>
+            <td>${(mes.acierto || 0).toFixed(1)}%</td>
+        `;
+    });
+}
+
+function mostrarIndicadorCarga(mostrar) {
+    document.body.style.cursor = mostrar ? 'wait' : 'default';
+}
+
+function mostrarError(mensaje) {
+    const toast = crearToast(mensaje, 'error');
+    document.body.appendChild(toast);
+
+    const bootstrapToast = new bootstrap.Toast(toast);
+    bootstrapToast.show();
+
+    toast.addEventListener('hidden.bs.toast', () => {
+        if (document.body.contains(toast)) {
+            document.body.removeChild(toast);
+        }
+    });
+}
+
+function crearToast(mensaje, tipo = 'info') {
+    const colores = {
+        'success': 'bg-success',
+        'error': 'bg-danger',
+        'warning': 'bg-warning',
+        'info': 'bg-info'
+    };
+
+    const iconos = {
+        'success': 'fas fa-check',
+        'error': 'fas fa-exclamation-triangle',
+        'warning': 'fas fa-exclamation-circle',
+        'info': 'fas fa-info-circle'
+    };
+
+    const toast = document.createElement('div');
+    toast.className = `toast align-items-center text-white ${colores[tipo]} border-0 position-fixed top-0 end-0 m-3`;
+    toast.style.zIndex = '9999';
+    toast.innerHTML = `
+        <div class="d-flex">
+            <div class="toast-body">
+                <i class="${iconos[tipo]} me-2"></i>${mensaje}
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    `;
+    return toast;
+}
+
+// Funciones de gráficos
+function inicializarGraficos() {
+    // Configuración común para todos los gráficos
+    Chart.defaults.font.family = 'Inter, -apple-system, BlinkMacSystemFont, sans-serif';
+    Chart.defaults.color = '#64748b';
+
+    // Inicializar todos los gráficos
+    actualizarGraficoEvolucion();
+    actualizarGraficoResultados();
+    actualizarGraficoDeportes();
+    actualizarGraficoCasas();
+    actualizarGraficoCuotas();
+}
+
+function actualizarGraficoEvolucion() {
+    const ctx = document.getElementById('evolucionChart').getContext('2d');
+
+    if (chartEvolucion) {
+        chartEvolucion.destroy();
+    }
+
+    // Verificar si hay datos
+    if (!datosEstadisticas.evolucion || datosEstadisticas.evolucion.length === 0) {
+        ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+        ctx.fillText('Sin datos disponibles', 10, 50);
+        return;
+    }
+
+    chartEvolucion = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: datosEstadisticas.evolucion.map(item => item.mes || 'N/A'),
+            datasets: [
+                {
+                    label: 'Ganancia ($)',
+                    data: datosEstadisticas.evolucion.map(item => item.ganancia || 0),
+                    borderColor: 'rgb(34, 197, 94)',
+                    backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                    yAxisID: 'y',
+                    tension: 0.4,
+                    fill: true
+                },
+                {
+                    label: 'ROI (%)',
+                    data: datosEstadisticas.evolucion.map(item => item.roi || 0),
+                    borderColor: 'rgb(59, 130, 246)',
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    yAxisID: 'y1',
+                    tension: 0.4
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                mode: 'index',
+                intersect: false,
+            },
+            scales: {
+                x: {
+                    display: true,
+                    title: {
+                        display: true,
+                        text: 'Mes'
+                    }
+                },
+                y: {
+                    type: 'linear',
+                    display: true,
+                    position: 'left',
+                    title: {
+                        display: true,
+                        text: 'Ganancia ($)'
+                    }
+                },
+                y1: {
+                    type: 'linear',
+                    display: true,
+                    position: 'right',
+                    title: {
+                        display: true,
+                        text: 'ROI (%)'
+                    },
+                    grid: {
+                        drawOnChartArea: false,
+                    },
+                }
+            }
+        }
+    });
+}
+
+function actualizarGraficoResultados() {
+    const ctx = document.getElementById('resultadosChart').getContext('2d');
+
+    if (chartResultados) {
+        chartResultados.destroy();
+    }
+
+    chartResultados = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Ganadas', 'Perdidas', 'Pendientes'],
+            datasets: [{
+                data: [
+                    datosEstadisticas.resultados.ganadas || 0,
+                    datosEstadisticas.resultados.perdidas || 0,
+                    datosEstadisticas.resultados.pendientes || 0
+                ],
+                backgroundColor: [
+                    'rgba(34, 197, 94, 0.8)',
+                    'rgba(239, 68, 68, 0.8)',
+                    'rgba(245, 158, 11, 0.8)'
+                ],
+                borderColor: [
+                    'rgb(34, 197, 94)',
+                    'rgb(239, 68, 68)',
+                    'rgb(245, 158, 11)'
+                ],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+}
+
+function actualizarGraficoDeportes() {
+    const ctx = document.getElementById('deportesChart').getContext('2d');
+
+    if (chartDeportes) {
+        chartDeportes.destroy();
+    }
+
+    const deportes = datosEstadisticas.deportes || {};
+
+    chartDeportes = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: Object.keys(deportes),
+            datasets: [{
+                label: 'Apuestas',
+                data: Object.values(deportes),
+                backgroundColor: 'rgba(37, 99, 235, 0.8)',
+                borderColor: 'rgb(37, 99, 235)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+function actualizarGraficoCasas() {
+    const ctx = document.getElementById('casasChart').getContext('2d');
+
+    if (chartCasas) {
+        chartCasas.destroy();
+    }
+
+    const casas = datosEstadisticas.casas || {};
+
+    chartCasas = new Chart(ctx, {
+        type: 'polarArea',
+        data: {
+            labels: Object.keys(casas),
+            datasets: [{
+                data: Object.values(casas),
+                backgroundColor: [
+                    'rgba(239, 68, 68, 0.7)',
+                    'rgba(34, 197, 94, 0.7)',
+                    'rgba(59, 130, 246, 0.7)',
+                    'rgba(245, 158, 11, 0.7)',
+                    'rgba(168, 85, 247, 0.7)'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+}
+
+function actualizarGraficoCuotas() {
+    const ctx = document.getElementById('cuotasChart').getContext('2d');
+
+    if (chartCuotas) {
+        chartCuotas.destroy();
+    }
+
+    // Verificar si hay datos de cuotas
+    if (!datosEstadisticas.cuotas || datosEstadisticas.cuotas.length === 0) {
+        ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+        ctx.fillText('Sin datos de cuotas disponibles', 10, 50);
+        return;
+    }
+
+    chartCuotas = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: datosEstadisticas.cuotas.map(item => item.rango),
+            datasets: [
+                {
+                    label: 'Total Apuestas',
+                    data: datosEstadisticas.cuotas.map(item => item.cantidad),
+                    backgroundColor: 'rgba(100, 116, 139, 0.7)',
+                    borderColor: 'rgb(100, 116, 139)',
+                    borderWidth: 1
+                },
+                {
+                    label: 'Ganadas',
+                    data: datosEstadisticas.cuotas.map(item => item.ganadas),
+                    backgroundColor: 'rgba(34, 197, 94, 0.7)',
+                    borderColor: 'rgb(34, 197, 94)',
+                    borderWidth: 1
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top'
+                },
+                tooltip: {
+                    callbacks: {
+                        afterLabel: function(context) {
+                            const dataIndex = context.dataIndex;
+                            const roi = datosEstadisticas.cuotas[dataIndex].roi;
+                            return `ROI: ${roi}%`;
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Cantidad de Apuestas'
+                    }
+                },
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Rango de Cuotas'
+                    }
+                }
+            }
+        }
+    });
+}
+
+// Funciones de filtros y acciones
+function aplicarFiltros() {
+    const fechaDesde = document.getElementById('fechaDesde').value;
+    const fechaHasta = document.getElementById('fechaHasta').value;
+    const tipoFiltro = document.getElementById('tipoFiltro').value;
+
+    console.log('🔍 Aplicando filtros:', { fechaDesde, fechaHasta, tipoFiltro });
+
+    // Mostrar indicador de carga
+    mostrarIndicadorCarga(true);
+
+    // Construir parámetros de consulta
+    const params = new URLSearchParams();
+    if (fechaDesde) params.append('fecha_desde', fechaDesde);
+    if (fechaHasta) params.append('fecha_hasta', fechaHasta);
+    if (tipoFiltro && tipoFiltro !== 'todas') params.append('tipo', tipoFiltro);
+
+    // Hacer petición con filtros
+    fetch('/api/stats?' + params.toString())
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            console.log('✅ Datos filtrados recibidos:', data);
+
+            if (data.success) {
+                procesarDatosAPI(data);
+                actualizarEstadisticas(datosEstadisticas);
+                inicializarGraficos();
+                llenarTablaDetallada();
+                mostrarExito('Filtros aplicados correctamente');
+            } else {
+                throw new Error(data.error || 'Error aplicando filtros');
+            }
+        })
+        .catch(error => {
+            console.error('❌ Error aplicando filtros:', error);
+            mostrarError('Error aplicando filtros: ' + error.message);
+        })
+        .finally(() => {
+            mostrarIndicadorCarga(false);
+        });
+}
+
+function limpiarFiltros() {
+    document.getElementById('fechaDesde').value = '';
+    document.getElementById('fechaHasta').value = '';
+    document.getElementById('tipoFiltro').value = 'todas';
+
+    establecerFechasPorDefecto();
+    cargarDatosIniciales();
+}
+
+function exportarDatos() {
+    console.log('📤 Exportando datos...');
+
+    // Crear datos para exportar
+    const datosExport = {
+        fecha_generacion: new Date().toISOString(),
+        resumen: {
+            total_apuestas: datosEstadisticas.resultados.ganadas + datosEstadisticas.resultados.perdidas + datosEstadisticas.resultados.pendientes,
+            ganadas: datosEstadisticas.resultados.ganadas,
+            perdidas: datosEstadisticas.resultados.perdidas,
+            pendientes: datosEstadisticas.resultados.pendientes,
+            roi_promedio: datosEstadisticas.evolucion.length > 0 ?
+                datosEstadisticas.evolucion.reduce((acc, mes) => acc + (mes.roi || 0), 0) / datosEstadisticas.evolucion.length : 0
+        },
+        evolucion_mensual: datosEstadisticas.evolucion,
+        deportes: datosEstadisticas.deportes,
+        casas_apuestas: datosEstadisticas.casas,
+        analisis_cuotas: datosEstadisticas.cuotas,
+        rachas: datosEstadisticas.rachas
+    };
+
+    // Crear y descargar archivo JSON
+    const dataStr = JSON.stringify(datosExport, null, 2);
+    const dataBlob = new Blob([dataStr], { type: 'application/json' });
+    const url = URL.createObjectURL(dataBlob);
+
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `estadisticas_apuestas_${new Date().toISOString().split('T')[0]}.json`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    mostrarExito('Datos exportados correctamente');
+}
+
+function mostrarExito(mensaje) {
+    const toast = crearToast(mensaje, 'success');
+    document.body.appendChild(toast);
+
+    const bootstrapToast = new bootstrap.Toast(toast);
+    bootstrapToast.show();
+
+    toast.addEventListener('hidden.bs.toast', () => {
+        if (document.body.contains(toast)) {
+            document.body.removeChild(toast);
+        }
+    });
+}
+
+// Event listeners adicionales
+document.addEventListener('DOMContentLoaded', function() {
+    // Agregar listeners a los botones si existen
+    const btnAplicarFiltros = document.getElementById('aplicarFiltros');
+    const btnLimpiarFiltros = document.getElementById('limpiarFiltros');
+    const btnExportar = document.getElementById('exportarDatos');
+
+    if (btnAplicarFiltros) {
+        btnAplicarFiltros.addEventListener('click', aplicarFiltros);
+    }
+
+    if (btnLimpiarFiltros) {
+        btnLimpiarFiltros.addEventListener('click', limpiarFiltros);
+    }
+
+    if (btnExportar) {
+        btnExportar.addEventListener('click', exportarDatos);
+    }
+});
+
+// Funciones de utilidad adicionales
+function formatearFecha(fecha) {
+    return new Date(fecha).toLocaleDateString('es-ES', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+    });
+}
+
+function formatearMoneda(valor) {
+    return new Intl.NumberFormat('es-PE', {
+        style: 'currency',
+        currency: 'PEN'
+    }).format(valor);
+}
+
+function calcularPorcentaje(parte, total) {
+    return total > 0 ? (parte / total * 100).toFixed(1) : '0.0';
+}
+
+// Función para actualizar datos en tiempo real (opcional)
+function actualizarDatosAutomaticamente() {
+    setInterval(() => {
+        console.log('🔄 Actualizando datos automáticamente...');
+        cargarDatosIniciales();
+    }, 300000); // Cada 5 minutos
+}
+
+// Inicializar actualización automática si se desea
+// actualizarDatosAutomaticamente();
+    </script>
+</body>
+</html>

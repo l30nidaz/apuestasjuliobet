@@ -1,0 +1,337 @@
+{% extends "base.html" %}
+
+{% block title %}Nueva Apuesta - JulioBet{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 fw-bold text-dark mb-1">Nueva Apuesta</h1>
+            <p class="text-muted mb-0">Registra una nueva apuesta deportiva</p>
+        </div>
+        <div>
+            <a href="{{ url_for('listar_apuestas') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Volver
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="fw-bold mb-0">
+                        <i class="fas fa-plus-circle me-2"></i>Información de la Apuesta
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form action="{{ url_for('agregar_apuesta') }}" method="POST" id="formApuesta">
+                        <div class="row">
+                            <!-- Casa de Apuestas -->
+                            <div class="col-md-6 mb-3">
+                                <label for="casa_apuestas" class="form-label">
+                                    <i class="fas fa-building me-1"></i>Casa de Apuestas *
+                                </label>
+                                <select name="casa_apuestas" id="casa_apuestas" class="form-select" required>
+                                    <option value="">Selecciona una casa</option>
+                                    <option value="Bet365">Bet365</option>
+                                    <option value="Betsson">Betsson</option>
+                                    <option value="1xBet">1xBet</option>
+                                    <option value="Betfair">Betfair</option>
+                                    <option value="William Hill">William Hill</option>
+                                    <option value="Betway">Betway</option>
+                                    <option value="Codere">Codere</option>
+                                    <option value="DoradoBet" selected>DoradoBet</option>
+                                    <option value="Inkabet">Inkabet</option>
+                                    <option value="Te Apuesto">Te Apuesto</option>
+                                    <option value="Otro">Otro</option>
+                                </select>
+                                <input type="text" name="casa_apuestas_otro" id="casa_apuestas_otro"
+                                       class="form-control mt-2" placeholder="Especifica la casa de apuestas"
+                                       style="display: none;">
+                            </div>
+
+                            <!-- Fecha -->
+                            <div class="col-md-6 mb-3">
+                                <label for="fecha" class="form-label">
+                                    <i class="fas fa-calendar me-1"></i>Fecha de la Apuesta *
+                                </label>
+                                <input type="date" name="fecha" id="fecha" class="form-control" required>
+                            </div>
+
+                            <!-- Deporte -->
+                            <div class="col-md-6 mb-3">
+                                <label for="deporte" class="form-label">
+                                    <i class="fas fa-futbol me-1"></i>Deporte
+                                </label>
+                                <select name="deporte" id="deporte" class="form-select">
+                                    <option value="">Selecciona un deporte</option>
+                                    <option value="Fútbol" selected>⚽ Fútbol</option>
+                                    <option value="Básquet">🏀 Básquet</option>
+                                    <option value="Tenis">🎾 Tenis</option>
+                                    <option value="Béisbol">⚾ Béisbol</option>
+                                    <option value="Voleibol">🏐 Voleibol</option>
+                                    <option value="Fútbol Americano">🏈 Fútbol Americano</option>
+                                    <option value="Hockey">🏒 Hockey</option>
+                                    <option value="Box">🥊 Box</option>
+                                    <option value="MMA">🥋 MMA</option>
+                                    <option value="E-Sports">🎮 E-Sports</option>
+                                    <option value="Otro">Otro</option>
+                                </select>
+                            </div>
+
+                            <!-- Tipo de Apuesta -->
+                            <div class="col-md-6 mb-3">
+                                <label for="tipo_apuesta" class="form-label">
+                                    <i class="fas fa-tags me-1"></i>Tipo de Apuesta
+                                </label>
+                                <select name="tipo_apuesta" id="tipo_apuesta" class="form-select">
+                                    <option value="">Selecciona el tipo</option>
+                                    <option value="Ganador">Ganador</option>
+                                    <option value="Handicap">Handicap</option>
+                                    <option value="Over/Under">Over/Under</option>
+                                    <option value="Ambos Equipos Anotan">Ambos Equipos Anotan</option>
+                                    <option value="Resultado Exacto">Resultado Exacto</option>
+                                    <option value="Primer Tiempo">Primer Tiempo</option>
+                                    <option value="Doble Oportunidad">Doble Oportunidad</option>
+                                    <option value="Individual">Individual</option>
+                                    <option value="Combinada">Combinada</option>
+                                    <option value="Sistema">Sistema</option>
+                                    <option value="Otro">Otro</option>
+                                </select>
+                            </div>
+
+                            <!-- Evento -->
+                            <div class="col-12 mb-3">
+                                <label for="evento" class="form-label">
+                                    <i class="fas fa-trophy me-1"></i>Evento/Partido *
+                                </label>
+                                <input type="text" name="evento" id="evento" class="form-control"
+                                       placeholder="Ej: Real Madrid vs Barcelona" required>
+                                <div class="form-text">Describe el evento o partido en el que apostaste</div>
+                            </div>
+
+                            <!-- Selección -->
+                            <div class="col-12 mb-3">
+                                <label for="seleccion" class="form-label">
+                                    <i class="fas fa-crosshairs me-1"></i>Tu Selección
+                                </label>
+                                <input type="text" name="seleccion" id="seleccion" class="form-control"
+                                       placeholder="Ej: Real Madrid gana, Over 2.5 goles">
+                                <div class="form-text">Específica en qué apostaste exactamente</div>
+                            </div>
+
+                            <!-- Cuota y Monto -->
+                            <div class="col-md-6 mb-3">
+                                <label for="cuota" class="form-label">
+                                    <i class="fas fa-chart-line me-1"></i>Cuota *
+                                </label>
+                                <input type="number" name="cuota" id="cuota" class="form-control"
+                                       step="0.01" min="1.01" placeholder="1.85" required>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="monto" class="form-label">
+                                    <i class="fas fa-dollar-sign me-1"></i>Monto Apostado *
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" name="monto" id="monto" class="form-control"
+                                           step="0.01" min="0.01" placeholder="100.00" required>
+                                </div>
+                            </div>
+
+                            <!-- Notas -->
+                            <div class="col-12 mb-4">
+                                <label for="notas" class="form-label">
+                                    <i class="fas fa-sticky-note me-1"></i>Notas Adicionales
+                                </label>
+                                <textarea name="notas" id="notas" class="form-control" rows="3"
+                                          placeholder="Agrega cualquier comentario o análisis sobre esta apuesta..."></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Botones -->
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('listar_apuestas') }}" class="btn btn-secondary">
+                                <i class="fas fa-times me-2"></i>Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-save me-2"></i>Guardar Apuesta
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel de información -->
+        <div class="col-lg-4">
+            <!-- Calculadora de ganancia -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="fw-bold mb-0">
+                        <i class="fas fa-calculator me-2"></i>Calculadora de Ganancia
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="text-center">
+                        <div class="mb-2">
+                            <small class="text-muted">Ganancia Potencial</small>
+                        </div>
+                        <div class="display-6 fw-bold text-success mb-2" id="ganancia-potencial">
+                            $0.00
+                        </div>
+                        <div class="text-muted">
+                            <small>Retorno total: <span id="retorno-total" class="fw-bold">$0.00</span></small>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="text-muted small">Cuota</div>
+                            <div class="fw-bold" id="cuota-display">-</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-muted small">Monto</div>
+                            <div class="fw-bold" id="monto-display">-</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Consejos -->
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="fw-bold mb-0">
+                        <i class="fas fa-lightbulb me-2"></i>Consejos
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex mb-3">
+                        <div class="text-primary me-3">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div>
+                            <small><strong>Investiga antes de apostar:</strong> Revisa estadísticas, lesiones y historial de enfrentamientos.</small>
+                        </div>
+                    </div>
+
+                    <div class="d-flex mb-3">
+                        <div class="text-primary me-3">
+                            <i class="fas fa-piggy-bank"></i>
+                        </div>
+                        <div>
+                            <small><strong>Gestiona tu bankroll:</strong> No apuestes más del 5% de tu capital total en una sola apuesta.</small>
+                        </div>
+                    </div>
+
+                    <div class="d-flex mb-3">
+                        <div class="text-primary me-3">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div>
+                            <small><strong>Busca valor:</strong> Apuesta cuando creas que las cuotas no reflejan la probabilidad real.</small>
+                        </div>
+                    </div>
+
+                    <div class="d-flex">
+                        <div class="text-primary me-3">
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <div>
+                            <small><strong>Lleva registro:</strong> Anota todos los detalles para analizar tu rendimiento.</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Establecer fecha actual por defecto
+    document.getElementById('fecha').valueAsDate = new Date();
+
+    // Manejar casa de apuestas "Otro"
+    const casaSelect = document.getElementById('casa_apuestas');
+    const casaOtro = document.getElementById('casa_apuestas_otro');
+
+    casaSelect.addEventListener('change', function() {
+        if (this.value === 'Otro') {
+            casaOtro.style.display = 'block';
+            casaOtro.required = true;
+        } else {
+            casaOtro.style.display = 'none';
+            casaOtro.required = false;
+            casaOtro.value = '';
+        }
+    });
+
+    // Calculadora de ganancia en tiempo real
+    const cuotaInput = document.getElementById('cuota');
+    const montoInput = document.getElementById('monto');
+
+    function actualizarCalculadora() {
+        const cuota = parseFloat(cuotaInput.value) || 0;
+        const monto = parseFloat(montoInput.value) || 0;
+
+        const ganancia = (cuota * monto) - monto;
+        const retorno = cuota * monto;
+
+        document.getElementById('ganancia-potencial').textContent = '$' + ganancia.toFixed(2);
+        document.getElementById('retorno-total').textContent = '$' + retorno.toFixed(2);
+        document.getElementById('cuota-display').textContent = cuota > 0 ? cuota.toFixed(2) : '-';
+        document.getElementById('monto-display').textContent = monto > 0 ? '$' + monto.toFixed(2) : '-';
+    }
+
+    cuotaInput.addEventListener('input', actualizarCalculadora);
+    montoInput.addEventListener('input', actualizarCalculadora);
+
+    // Validación del formulario
+    document.getElementById('formApuesta').addEventListener('submit', function(e) {
+        const cuota = parseFloat(cuotaInput.value);
+        const monto = parseFloat(montoInput.value);
+
+        if (cuota < 1.01) {
+            e.preventDefault();
+            alert('La cuota debe ser mayor a 1.00');
+            cuotaInput.focus();
+            return false;
+        }
+
+        if (monto <= 0) {
+            e.preventDefault();
+            alert('El monto debe ser mayor a 0');
+            montoInput.focus();
+            return false;
+        }
+
+        // Usar casa personalizada si seleccionó "Otro"
+        if (casaSelect.value === 'Otro' && casaOtro.value.trim()) {
+            casaSelect.value = casaOtro.value.trim();
+        }
+    });
+
+    // Auto-completar evento basado en equipos comunes
+    const eventoInput = document.getElementById('evento');
+    const equiposComunes = [
+        'Real Madrid vs Barcelona',
+        'Liverpool vs Manchester United',
+        'Alianza Lima vs Universitario',
+        'Sporting Cristal vs Melgar',
+        'Boca Juniors vs River Plate',
+        'Flamengo vs Corinthians',
+        'PSG vs Olympique de Marsella'
+    ];
+
+    eventoInput.addEventListener('focus', function() {
+        // Aquí podrías implementar un autocompletado más sofisticado
+    });
+});
+</script>
+{% endblock %}

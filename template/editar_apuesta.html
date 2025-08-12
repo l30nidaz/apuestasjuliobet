@@ -1,0 +1,468 @@
+        {% extends "base.html" %}
+
+        {% block title %}Editar Apuesta - JulioBet{% endblock %}
+
+        {% block content %}
+        <div class="animate-fade-in">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h3 fw-bold text-dark mb-1">Editar Apuesta</h1>
+                    <p class="text-muted mb-0">Modifica los datos de tu apuesta</p>
+                </div>
+                <div>
+                    <a href="{{ url_for('listar_apuestas') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Volver
+                    </a>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="fw-bold mb-0">
+                                <i class="fas fa-edit me-2"></i>Información de la Apuesta
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <form action="{{ url_for('actualizar_apuesta', id=apuesta._id) }}" method="POST" id="formApuesta">
+                                <div class="row">
+                                    <!-- Casa de Apuestas -->
+                                    <div class="col-md-6 mb-3">
+                                        <label for="casa_apuestas" class="form-label">
+                                            <i class="fas fa-building me-1"></i>Casa de Apuestas *
+                                        </label>
+                                        <select name="casa_apuestas" id="casa_apuestas" class="form-select" required>
+                                            <option value="">Selecciona una casa</option>
+                                            <option value="DoradoBet" {% if apuesta.casa_apuestas == 'DoradoBet' %}selected{% elif not apuesta.casa_apuestas %}selected{% endif %}>DoradoBet</option>
+                                            <option value="Bet365" {% if apuesta.casa_apuestas == 'Bet365' %}selected{% endif %}>Bet365</option>
+                                            <option value="Betsson" {% if apuesta.casa_apuestas == 'Betsson' %}selected{% endif %}>Betsson</option>
+                                            <option value="1xBet" {% if apuesta.casa_apuestas == '1xBet' %}selected{% endif %}>1xBet</option>
+                                            <option value="Betfair" {% if apuesta.casa_apuestas == 'Betfair' %}selected{% endif %}>Betfair</option>
+                                            <option value="William Hill" {% if apuesta.casa_apuestas == 'William Hill' %}selected{% endif %}>William Hill</option>
+                                            <option value="Betway" {% if apuesta.casa_apuestas == 'Betway' %}selected{% endif %}>Betway</option>
+                                            <option value="Codere" {% if apuesta.casa_apuestas == 'Codere' %}selected{% endif %}>Codere</option>
+                                            <option value="Inkabet" {% if apuesta.casa_apuestas == 'Inkabet' %}selected{% endif %}>Inkabet</option>
+                                            <option value="Te Apuesto" {% if apuesta.casa_apuestas == 'Te Apuesto' %}selected{% endif %}>Te Apuesto</option>
+                                            <option value="Otro" {% if apuesta.casa_apuestas not in ['DoradoBet', 'Bet365', 'Betsson', '1xBet', 'Betfair', 'William Hill', 'Betway', 'Codere', 'Inkabet', 'Te Apuesto'] %}selected{% endif %}>Otro</option>
+                                        </select>
+                                        <input type="text" name="casa_apuestas_otro" id="casa_apuestas_otro"
+                                           class="form-control mt-2" placeholder="Especifica la casa de apuestas"
+                                           value="{% if apuesta.casa_apuestas not in ['DoradoBet', 'Bet365', 'Betsson', '1xBet', 'Betfair', 'William Hill', 'Betway', 'Codere', 'Inkabet', 'Te Apuesto'] %}{{ apuesta.casa_apuestas }}{% endif %}"
+                                           style="{% if apuesta.casa_apuestas in ['DoradoBet', 'Bet365', 'Betsson', '1xBet', 'Betfair', 'William Hill', 'Betway', 'Codere', 'Inkabet', 'Te Apuesto'] %}display: none;{% endif %}">
+                                     </div>
+
+                                    <!-- Fecha -->
+                                    <div class="col-md-6 mb-3">
+                                        <label for="fecha" class="form-label">
+                                            <i class="fas fa-calendar me-1"></i>Fecha de la Apuesta *
+                                        </label>
+                                        <input type="date" name="fecha" id="fecha" class="form-control"
+                                               value="{{ apuesta.fecha }}" required>
+                                    </div>
+
+                                    <!-- Deporte -->
+                                    <div class="col-md-6 mb-3">
+                                        <label for="deporte" class="form-label">
+                                            <i class="fas fa-futbol me-1"></i>Deporte
+                                        </label>
+                                        <select name="deporte" id="deporte" class="form-select">
+                                            <option value="">Selecciona un deporte</option>
+                                            <option value="Fútbol" {% if apuesta.deporte == 'Fútbol' %}selected{% elif not apuesta.deporte %}selected{% endif %}>⚽ Fútbol</option>
+                                            <option value="Básquet" {% if apuesta.deporte == 'Básquet' %}selected{% endif %}>🏀 Básquet</option>
+                                            <option value="Tenis" {% if apuesta.deporte == 'Tenis' %}selected{% endif %}>🎾 Tenis</option>
+                                            <option value="Béisbol" {% if apuesta.deporte == 'Béisbol' %}selected{% endif %}>⚾ Béisbol</option>
+                                            <option value="Voleibol" {% if apuesta.deporte == 'Voleibol' %}selected{% endif %}>🏐 Voleibol</option>
+                                            <option value="Fútbol Americano" {% if apuesta.deporte == 'Fútbol Americano' %}selected{% endif %}>🏈 Fútbol Americano</option>
+                                            <option value="Hockey" {% if apuesta.deporte == 'Hockey' %}selected{% endif %}>🏒 Hockey</option>
+                                            <option value="Box" {% if apuesta.deporte == 'Box' %}selected{% endif %}>🥊 Box</option>
+                                            <option value="MMA" {% if apuesta.deporte == 'MMA' %}selected{% endif %}>🥋 MMA</option>
+                                            <option value="E-Sports" {% if apuesta.deporte == 'E-Sports' %}selected{% endif %}>🎮 E-Sports</option>
+                                            <option value="Otro" {% if apuesta.deporte == 'Otro' %}selected{% endif %}>Otro</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- Tipo de Apuesta -->
+                                    <div class="col-md-6 mb-3">
+                                        <label for="tipo_apuesta" class="form-label">
+                                            <i class="fas fa-tags me-1"></i>Tipo de Apuesta
+                                        </label>
+                                        <select name="tipo_apuesta" id="tipo_apuesta" class="form-select">
+                                            <option value="">Selecciona el tipo</option>
+                                            <option value="Ganador" {% if apuesta.tipo_apuesta == 'Ganador' %}selected{% endif %}>Ganador</option>
+                                            <option value="Handicap" {% if apuesta.tipo_apuesta == 'Handicap' %}selected{% endif %}>Handicap</option>
+                                            <option value="Over/Under" {% if apuesta.tipo_apuesta == 'Over/Under' %}selected{% endif %}>Over/Under</option>
+                                            <option value="Ambos Equipos Anotan" {% if apuesta.tipo_apuesta == 'Ambos Equipos Anotan' %}selected{% endif %}>Ambos Equipos Anotan</option>
+                                            <option value="Resultado Exacto" {% if apuesta.tipo_apuesta == 'Resultado Exacto' %}selected{% endif %}>Resultado Exacto</option>
+                                            <option value="Primer Tiempo" {% if apuesta.tipo_apuesta == 'Primer Tiempo' %}selected{% endif %}>Primer Tiempo</option>
+                                            <option value="Doble Oportunidad" {% if apuesta.tipo_apuesta == 'Doble Oportunidad' %}selected{% endif %}>Doble Oportunidad</option>
+                                            <option value="Individual" {% if apuesta.tipo_apuesta == 'Individual' %}selected{% endif %}>Individual</option>
+                                            <option value="Combinada" {% if apuesta.tipo_apuesta == 'Combinada' %}selected{% endif %}>Combinada</option>
+                                            <option value="Sistema" {% if apuesta.tipo_apuesta == 'Sistema' %}selected{% endif %}>Sistema</option>
+                                            <option value="Otro" {% if apuesta.tipo_apuesta == 'Otro' %}selected{% endif %}>Otro</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- Evento -->
+                                    <div class="col-12 mb-3">
+                                        <label for="evento" class="form-label">
+                                            <i class="fas fa-trophy me-1"></i>Evento/Partido *
+                                        </label>
+                                        <input type="text" name="evento" id="evento" class="form-control"
+                                               value="{{ apuesta.evento }}" required>
+                                        <div class="form-text">Describe el evento o partido en el que apostaste</div>
+                                    </div>
+
+                                    <!-- Selección -->
+                                    <div class="col-12 mb-3">
+                                        <label for="seleccion" class="form-label">
+                                            <i class="fas fa-crosshairs me-1"></i>Tu Selección
+                                        </label>
+                                        <input type="text" name="seleccion" id="seleccion" class="form-control"
+                                               value="{{ apuesta.seleccion or '' }}"
+                                               placeholder="Ej: Real Madrid gana, Over 2.5 goles">
+                                        <div class="form-text">Específica en qué apostaste exactamente</div>
+                                    </div>
+
+                                    <!-- Cuota y Monto -->
+                                    <div class="col-md-6 mb-3">
+                                        <label for="cuota" class="form-label">
+                                            <i class="fas fa-chart-line me-1"></i>Cuota *
+                                        </label>
+                                        <input type="number" name="cuota" id="cuota" class="form-control"
+                                               value="{{ apuesta.cuota }}" step="0.01" min="1.01" required>
+                                    </div>
+
+                                    <div class="col-md-6 mb-3">
+                                        <label for="monto" class="form-label">
+                                            <i class="fas fa-dollar-sign me-1"></i>Monto Apostado *
+                                        </label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">$</span>
+                                            <input type="number" name="monto" id="monto" class="form-control"
+                                                   value="{{ apuesta.monto }}" step="0.01" min="0.01" required>
+                                        </div>
+                                    </div>
+
+                                    <!-- Resultado -->
+                                    <div class="col-md-6 mb-3">
+                                        <label for="resultado" class="form-label">
+                                            <i class="fas fa-flag-checkered me-1"></i>Resultado *
+                                        </label>
+                                        <select name="resultado" id="resultado" class="form-select" required>
+                                            <option value="pendiente" {% if apuesta.resultado == 'pendiente' %}selected{% endif %}>
+                                                ⏳ Pendiente
+                                            </option>
+                                            <option value="ganada" {% if apuesta.resultado == 'ganada' %}selected{% endif %}>
+                                                ✅ Ganada
+                                            </option>
+                                            <option value="perdida" {% if apuesta.resultado == 'perdida' %}selected{% endif %}>
+                                                ❌ Perdida
+                                            </option>
+                                        </select>
+                                    </div>
+
+                                    <!-- Ganancia (calculada automáticamente) -->
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">
+                                            <i class="fas fa-money-bill-wave me-1"></i>Ganancia/Pérdida
+                                        </label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">$</span>
+                                            <input type="text" id="ganancia-calculada" class="form-control" readonly
+                                                   value="{{ '%.2f'|format(apuesta.ganancia) }}">
+                                        </div>
+                                        <div class="form-text text-muted">Se calcula automáticamente según el resultado</div>
+                                    </div>
+
+                                    <!-- Notas -->
+                                    <div class="col-12 mb-4">
+                                        <label for="notas" class="form-label">
+                                            <i class="fas fa-sticky-note me-1"></i>Notas Adicionales
+                                        </label>
+                                        <textarea name="notas" id="notas" class="form-control" rows="3"
+                                                  placeholder="Agrega cualquier comentario o análisis sobre esta apuesta...">{{ apuesta.notas or '' }}</textarea>
+                                    </div>
+                                </div>
+
+                                <!-- Información adicional -->
+                                <div class="alert alert-info mb-4">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <small><strong>Fecha de creación:</strong>
+                                                {% if apuesta.fecha_creacion %}
+                                                    {% if apuesta.fecha_creacion.strftime is defined %}
+                                                        {{ apuesta.fecha_creacion.strftime('%d/%m/%Y %H:%M') }}
+                                                    {% else %}
+                                                        {{ apuesta.fecha_creacion }}
+                                                    {% endif %}
+                                                {% else %}
+                                                    No disponible
+                                                {% endif %}
+                                            </small>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <small><strong>Última modificación:</strong>
+                                                {% if apuesta.fecha_actualizacion %}
+                                                    {% if apuesta.fecha_actualizacion.strftime is defined %}
+                                                        {{ apuesta.fecha_actualizacion.strftime('%d/%m/%Y %H:%M') }}
+                                                    {% else %}
+                                                        {{ apuesta.fecha_actualizacion }}
+                                                    {% endif %}
+                                                {% else %}
+                                                    Nunca
+                                                {% endif %}
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Botones -->
+                                <div class="d-flex justify-content-between">
+                                    <a href="{{ url_for('listar_apuestas') }}" class="btn btn-secondary">
+                                        <i class="fas fa-times me-2"></i>Cancelar
+                                    </a>
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="fas fa-save me-2"></i>Actualizar Apuesta
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panel de información -->
+                <div class="col-lg-4">
+                    <!-- Calculadora de ganancia actualizada -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h6 class="fw-bold mb-0">
+                                <i class="fas fa-calculator me-2"></i>Calculadora de Resultado
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="text-center">
+                                <div class="mb-2">
+                                    <small class="text-muted">Ganancia/Pérdida</small>
+                                </div>
+                                <div class="display-6 fw-bold mb-2" id="ganancia-display">
+                                    ${{ "%.2f"|format(apuesta.ganancia) }}
+                                </div>
+                                <div class="text-muted">
+                                    <small>Estado: <span id="estado-display" class="fw-bold">{{ apuesta.resultado|title }}</span></small>
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="row text-center">
+                                <div class="col-4">
+                                    <div class="text-muted small">Cuota</div>
+                                    <div class="fw-bold" id="cuota-display">{{ apuesta.cuota }}</div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="text-muted small">Monto</div>
+                                    <div class="fw-bold" id="monto-display">${{ "%.2f"|format(apuesta.monto) }}</div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="text-muted small">Potencial</div>
+                                    <div class="fw-bold text-primary" id="potencial-display">
+                                        ${{ "%.2f"|format((apuesta.cuota * apuesta.monto) - apuesta.monto) }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Historial de cambios -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h6 class="fw-bold mb-0">
+                                <i class="fas fa-history me-2"></i>Información de la Apuesta
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="timeline">
+                                <div class="d-flex mb-3">
+                                    <div class="text-primary me-3">
+                                        <i class="fas fa-plus-circle"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold">Apuesta creada</div>
+                                        <small class="text-muted">
+                                            {% if apuesta.fecha_creacion %}{{ apuesta.fecha_creacion }}{% else %}No disponible{% endif %}
+                                        </small>
+                                    </div>
+                                </div>
+
+                                {% if apuesta.fecha_actualizacion %}
+                                <div class="d-flex mb-3">
+                                    <div class="text-warning me-3">
+                                        <i class="fas fa-edit"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold">Última modificación</div>
+                                        <small class="text-muted">
+                                            {{ apuesta.fecha_actualizacion.strftime('%d/%m/%Y a las %H:%M') }}
+                                        </small>
+                                    </div>
+                                </div>
+                                {% endif %}
+
+                                <div class="d-flex">
+                                    <div class="text-info me-3">
+                                        <i class="fas fa-chart-line"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold">Estado actual</div>
+                                        <small class="text-muted">
+                                            {% if apuesta.resultado == 'ganada' %}
+                                                ✅ Apuesta ganada
+                                            {% elif apuesta.resultado == 'perdida' %}
+                                                ❌ Apuesta perdida
+                                            {% else %}
+                                                ⏳ Resultado pendiente
+                                            {% endif %}
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Acciones rápidas -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="fw-bold mb-0">
+                                <i class="fas fa-bolt me-2"></i>Acciones Rápidas
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <button type="button" class="btn btn-success btn-sm" onclick="marcarGanada()">
+                                    <i class="fas fa-check me-2"></i>Marcar como Ganada
+                                </button>
+                                <button type="button" class="btn btn-danger btn-sm" onclick="marcarPerdida()">
+                                    <i class="fas fa-times me-2"></i>Marcar como Perdida
+                                </button>
+                                <button type="button" class="btn btn-warning btn-sm" onclick="marcarPendiente()">
+                                    <i class="fas fa-clock me-2"></i>Marcar como Pendiente
+                                </button>
+                                <hr>
+                                <a href="{{ url_for('nueva_apuesta') }}" class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-plus me-2"></i>Nueva Apuesta Similar
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endblock %}
+
+        {% block scripts %}
+        <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Manejar casa de apuestas "Otro"
+            const casaSelect = document.getElementById('casa_apuestas');
+            const casaOtro = document.getElementById('casa_apuestas_otro');
+
+            casaSelect.addEventListener('change', function() {
+                if (this.value === 'Otro') {
+                    casaOtro.style.display = 'block';
+                    casaOtro.required = true;
+                } else {
+                    casaOtro.style.display = 'none';
+                    casaOtro.required = false;
+                    if (this.value !== 'Otro') {
+                        casaOtro.value = '';
+                    }
+                }
+            });
+
+            // Calculadora de ganancia en tiempo real
+            const cuotaInput = document.getElementById('cuota');
+            const montoInput = document.getElementById('monto');
+            const resultadoSelect = document.getElementById('resultado');
+
+            function actualizarCalculadora() {
+                const cuota = parseFloat(cuotaInput.value) || 0;
+                const monto = parseFloat(montoInput.value) || 0;
+                const resultado = resultadoSelect.value;
+
+                let ganancia = 0;
+                let gananciaColor = 'text-muted';
+                let estadoTexto = 'Pendiente';
+
+                if (resultado === 'ganada') {
+                    ganancia = (cuota * monto) - monto;
+                    gananciaColor = 'text-success';
+                    estadoTexto = 'Ganada';
+                } else if (resultado === 'perdida') {
+                    ganancia = -monto;
+                    gananciaColor = 'text-danger';
+                    estadoTexto = 'Perdida';
+                }
+
+                const gananciaDisplay = document.getElementById('ganancia-display');
+                const gananciaCalculada = document.getElementById('ganancia-calculada');
+                const estadoDisplay = document.getElementById('estado-display');
+
+                gananciaDisplay.textContent = (ganancia >= 0 ? '+' : '') + ' + ganancia.toFixed(2);
+                gananciaDisplay.className = 'display-6 fw-bold mb-2 ' + gananciaColor;
+                gananciaCalculada.value = ganancia.toFixed(2);
+                estadoDisplay.textContent = estadoTexto;
+
+                document.getElementById('cuota-display').textContent = cuota > 0 ? cuota.toFixed(2) : '-';
+                document.getElementById('monto-display').textContent = monto > 0 ? ' + monto.toFixed(2) : '-';
+
+                const potencial = (cuota * monto) - monto;
+                document.getElementById('potencial-display').textContent = ' + potencial.toFixed(2);
+            }
+
+            cuotaInput.addEventListener('input', actualizarCalculadora);
+            montoInput.addEventListener('input', actualizarCalculadora);
+            resultadoSelect.addEventListener('change', actualizarCalculadora);
+
+            // Validación del formulario
+            document.getElementById('formApuesta').addEventListener('submit', function(e) {
+                const cuota = parseFloat(cuotaInput.value);
+                const monto = parseFloat(montoInput.value);
+
+                if (cuota < 1.01) {
+                    e.preventDefault();
+                    alert('La cuota debe ser mayor a 1.00');
+                    cuotaInput.focus();
+                    return false;
+                }
+
+                if (monto <= 0) {
+                    e.preventDefault();
+                    alert('El monto debe ser mayor a 0');
+                    montoInput.focus();
+                    return false;
+                }
+
+                // Usar casa personalizada si seleccionó "Otro"
+                if (casaSelect.value === 'Otro' && casaOtro.value.trim()) {
+                    casaSelect.value = casaOtro.value.trim();
+                }
+            });
+        });
+
+        // Funciones para acciones rápidas
+        function marcarGanada() {
+            document.getElementById('resultado').value = 'ganada';
+            document.getElementById('resultado').dispatchEvent(new Event('change'));
+        }
+
+        function marcarPerdida() {
+            document.getElementById('resultado').value = 'perdida';
+            document.getElementById('resultado').dispatchEvent(new Event('change'));
+        }
+
+        function marcarPendiente() {
+            document.getElementById('resultado').value = 'pendiente';
+            document.getElementById('resultado').dispatchEvent(new Event('change'));
+        }
+        </script>
+        {% endblock %}

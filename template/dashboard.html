@@ -1,0 +1,364 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - JulioBet{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 fw-bold text-dark mb-1">Dashboard</h1>
+            <p class="text-muted mb-0">Resumen de tu actividad de apuestas</p>
+        </div>
+        <div>
+            <a href="{{ url_for('nueva_apuesta') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>Nueva Apuesta
+            </a>
+        </div>
+    </div>
+
+    <!-- Estadísticas principales -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card stats-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Total Apuestas</h6>
+                            <h3 class="fw-bold mb-0">{{ stats.total_apuestas }}</h3>
+                        </div>
+                        <div class="text-primary">
+                            <i class="fas fa-chart-line fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card stats-card {{ 'success' if stats.balance > 0 else 'danger' if stats.balance < 0 else '' }}">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Balance</h6>
+                            <h3 class="fw-bold mb-0 {{ 'text-success' if stats.balance > 0 else 'text-danger' if stats.balance < 0 else 'text-secondary' }}">
+                                ${{ "%.2f"|format(stats.balance) }}
+                            </h3>
+                        </div>
+                        <div class="{{ 'text-success' if stats.balance > 0 else 'text-danger' if stats.balance < 0 else 'text-secondary' }}">
+                            <i class="fas fa-wallet fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card stats-card {{ 'success' if stats.roi > 0 else 'danger' if stats.roi < 0 else '' }}">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">ROI</h6>
+                            <h3 class="fw-bold mb-0 {{ 'text-success' if stats.roi > 0 else 'text-danger' if stats.roi < 0 else 'text-secondary' }}">
+                                {{ "%.1f"|format(stats.roi) }}%
+                            </h3>
+                        </div>
+                        <div class="{{ 'text-success' if stats.roi > 0 else 'text-danger' if stats.roi < 0 else 'text-secondary' }}">
+                            <i class="fas fa-percentage fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card stats-card warning">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">% Acierto</h6>
+                            <h3 class="fw-bold mb-0 text-warning">
+                                {{ "%.1f"|format(stats.porcentaje_acierto) }}%
+                            </h3>
+                        </div>
+                        <div class="text-warning">
+                            <i class="fas fa-bullseye fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gráficos y estadísticas -->
+    <div class="row mb-4">
+        <div class="col-lg-8 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="fw-bold mb-0">
+                        <i class="fas fa-chart-area me-2"></i>Evolución del Balance
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="balanceChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="fw-bold mb-0">
+                        <i class="fas fa-chart-pie me-2"></i>Distribución Resultados
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="resultadosChart" height="300"></canvas>
+                    <div class="mt-3">
+                        <div class="row text-center">
+                            <div class="col-4">
+                                <div class="text-success fw-bold">{{ stats.ganadas }}</div>
+                                <small class="text-muted">Ganadas</small>
+                            </div>
+                            <div class="col-4">
+                                <div class="text-danger fw-bold">{{ stats.perdidas }}</div>
+                                <small class="text-muted">Perdidas</small>
+                            </div>
+                            <div class="col-4">
+                                <div class="text-warning fw-bold">{{ stats.pendientes }}</div>
+                                <small class="text-muted">Pendientes</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rendimiento por casa de apuestas -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="fw-bold mb-0">
+                        <i class="fas fa-building me-2"></i>Rendimiento por Casa de Apuestas
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Casa de Apuestas</th>
+                                    <th>Apuestas</th>
+                                    <th>Monto Total</th>
+                                    <th>% Acierto</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for casa, data in stats.casas_stats.items() %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ casa }}</strong>
+                                    </td>
+                                    <td>{{ data.total }}</td>
+                                    <td>${{ "%.2f"|format(data.monto) }}</td>
+                                    <td>
+                                        <span class="badge {{ 'bg-success' if data.porcentaje > 60 else 'bg-warning' if data.porcentaje > 40 else 'bg-danger' }}">
+                                            {{ "%.1f"|format(data.porcentaje) }}%
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if data.porcentaje > 60 %}
+                                            <span class="text-success"><i class="fas fa-arrow-up me-1"></i>Excelente</span>
+                                        {% elif data.porcentaje > 40 %}
+                                            <span class="text-warning"><i class="fas fa-arrow-right me-1"></i>Regular</span>
+                                        {% else %}
+                                            <span class="text-danger"><i class="fas fa-arrow-down me-1"></i>Mejorar</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Apuestas recientes -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0">
+                        <i class="fas fa-clock me-2"></i>Apuestas Recientes
+                    </h5>
+                    <a href="{{ url_for('listar_apuestas') }}" class="btn btn-outline-primary btn-sm">
+                        Ver todas <i class="fas fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if apuestas %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Casa</th>
+                                        <th>Evento</th>
+                                        <th>Cuota</th>
+                                        <th>Monto</th>
+                                        <th>Estado</th>
+                                        <th>Ganancia</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for apuesta in apuestas %}
+                                    <tr>
+                                        <td>
+                                            <small class="text-muted">{{ apuesta.fecha }}</small>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-secondary">{{ apuesta.casa_apuestas }}</span>
+                                        </td>
+                                        <td>
+                                            <strong>{{ apuesta.evento[:50] }}{% if apuesta.evento|length > 50 %}...{% endif %}</strong>
+                                            {% if apuesta.deporte %}
+                                                <br><small class="text-muted">{{ apuesta.deporte }}</small>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <span class="fw-bold">{{ apuesta.cuota }}</span>
+                                        </td>
+                                        <td>
+                                            ${{ "%.2f"|format(apuesta.monto) }}
+                                        </td>
+                                        <td>
+                                            {% if apuesta.resultado == 'ganada' %}
+                                                <span class="badge bg-success">
+                                                    <i class="fas fa-check me-1"></i>Ganada
+                                                </span>
+                                            {% elif apuesta.resultado == 'perdida' %}
+                                                <span class="badge bg-danger">
+                                                    <i class="fas fa-times me-1"></i>Perdida
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-warning">
+                                                    <i class="fas fa-clock me-1"></i>Pendiente
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if apuesta.ganancia != 0 %}
+                                                <span class="fw-bold {{ 'text-success' if apuesta.ganancia > 0 else 'text-danger' }}">
+                                                    {{ '+' if apuesta.ganancia > 0 else '' }}${{ "%.2f"|format(apuesta.ganancia) }}
+                                                </span>
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-chart-line fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No hay apuestas registradas</h5>
+                            <p class="text-muted">Comienza agregando tu primera apuesta</p>
+                            <a href="{{ url_for('nueva_apuesta') }}" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>Crear Primera Apuesta
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Gráfico de evolución del balance
+    fetch('/api/stats')
+        .then(response => response.json())
+        .then(data => {
+            const ctx = document.getElementById('balanceChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.balance_diario.map(item => item.fecha),
+                    datasets: [{
+                        label: 'Balance Acumulado',
+                        data: data.balance_diario.map(item => item.balance),
+                        borderColor: 'rgb(37, 99, 235)',
+                        backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0,0,0,0.1)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        });
+
+    // Gráfico de distribución de resultados
+    const ctxResultados = document.getElementById('resultadosChart').getContext('2d');
+    new Chart(ctxResultados, {
+        type: 'doughnut',
+        data: {
+            labels: ['Ganadas', 'Perdidas', 'Pendientes'],
+            datasets: [{
+                data: [{{ stats.ganadas }}, {{ stats.perdidas }}, {{ stats.pendientes }}],
+                backgroundColor: [
+                    'rgba(34, 197, 94, 0.8)',
+                    'rgba(239, 68, 68, 0.8)',
+                    'rgba(245, 158, 11, 0.8)'
+                ],
+                borderColor: [
+                    'rgb(34, 197, 94)',
+                    'rgb(239, 68, 68)',
+                    'rgb(245, 158, 11)'
+                ],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}
